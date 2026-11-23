@@ -176,11 +176,6 @@ main>.hero{margin-bottom:20px}
  <div class="ranking-controls"><div class="smallfield"><label for="rankMode">Rank brands by</label><select id="rankMode" class="mini-select"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="gap">Largest generational gap</option></select></div><p id="metricInfo" class="metric-info"></p></div>
   <div class="scale-note" id="barScale"></div><div class="rank-list" id="leaderboard"></div>
 </section>
-<div class="charts">
- <section class="panel chart-panel"><div><h2>Preference & usage map</h2><p class="sub">Discover which brands people want — and which they use</p></div><div class="plotwrap"><svg id="scatter" viewBox="0 0 500 450" role="img" aria-label="Scatter plot of current use versus most-preferred brands"></svg></div><p class="chart-note">Each dot is one brand · Hover for numbers · Click for details</p></section>
- <section class="panel chart-panel"><div><h2>Compare brands by generation</h2><p class="sub">See how up to five brands perform across age groups</p></div><div class="comp-bar"><select id="compareMetric" class="mini-select" aria-label="Comparison chart metric"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="net">Net preference</option></select><div class="comparepicker"><button id="compareBtn" type="button" class="btn" aria-expanded="false" aria-controls="compareMenu">Choose brands</button><div class="pickerpop" id="compareMenu"><input id="compareSearch" type="search" autocomplete="off" placeholder="Search all 30 brands" aria-label="Search comparison brands"><div class="checks" id="compareChecks"></div><div class="pickerhint" id="pickerHint">Select up to 5 brands</div></div></div></div><div class="plotwrap"><svg id="linePlot" viewBox="0 0 750 390" role="img" aria-label="Brand trends across four generations"></svg></div><div class="legend" id="comparisonLegend"></div>
- </section>
-</div>
 <section class="panel heatmap-panel" id="generation-heatmap" aria-labelledby="heatTitle">
   <div class="panelhead heat-head"><div><h2 id="heatTitle">Generational heatmap</h2><p class="sub">Find the biggest brand differences across the four generations</p></div><div class="heat-controls">
     <div class="smallfield"><label for="heatMetric">Explore metric</label><select id="heatMetric" class="mini-select"><option value="awareness">Brand awareness</option><option value="use">Currently using</option><option value="most">Most preferred</option><option value="least">Least preferred</option><option value="net">Net preference</option></select></div>
@@ -190,6 +185,11 @@ main>.hero{margin-bottom:20px}
   <div class="heat-scroll"><div class="heat-table" id="heatTable" role="table" aria-label="Survey results by brand and generation"></div></div>
   <div class="heat-foot"><div class="heat-gradient" id="heatGradient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="heatLegend">Lighter = lower value. Darker = higher value</span><span>Click any row to view brand details</span></div>
 </section>
+<div class="charts">
+ <section class="panel chart-panel"><div><h2>Preference & usage map</h2><p class="sub">Discover which brands people want — and which they use</p></div><div class="plotwrap"><svg id="scatter" viewBox="0 0 500 450" role="img" aria-label="Scatter plot of current use versus most-preferred brands"></svg></div><p class="chart-note">Each dot is one brand · Hover for numbers · Click for details</p></section>
+ <section class="panel chart-panel"><div><h2>Compare brands by generation</h2><p class="sub">See how up to five brands perform across age groups</p></div><div class="comp-bar"><select id="compareMetric" class="mini-select" aria-label="Comparison chart metric"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="net">Net preference</option></select><div class="comparepicker"><button id="compareBtn" type="button" class="btn" aria-expanded="false" aria-controls="compareMenu">Choose brands</button><div class="pickerpop" id="compareMenu"><input id="compareSearch" type="search" autocomplete="off" placeholder="Search all 30 brands" aria-label="Search comparison brands"><div class="checks" id="compareChecks"></div><div class="pickerhint" id="pickerHint">Select up to 5 brands</div></div></div></div><div class="plotwrap"><svg id="linePlot" viewBox="0 0 750 390" role="img" aria-label="Grouped bar chart comparing brands across four generations"></svg></div><div class="legend" id="comparisonLegend"></div>
+ </section>
+</div>
 <section class="panel details-panel" id="brand-details"><div id="details" aria-live="polite"></div></section>
 <section class="panel directory-panel" id="brand-directory"><div class="panelhead"><div><h2>Browse all 30 brands</h2><p class="sub">Choose a brand to explore its results across generations</p></div></div><div class="brandgrid" id="brandCards"></div></section>
 <p class="notes">Source: Intuify financial-services survey · Cleaned sample n = 982 · Unweighted descriptive results · Rankings compare the 30 brands in this survey, not the full market · Net preference = MOST − LEAST in percentage points · These results show associations, not causes · Brand symbols are trademarks of their respective owners</p>
@@ -236,8 +236,32 @@ function tip(text,x,y){const t=$('tooltip');t.textContent=text;t.style.display='
 function hideTip(){$('tooltip').style.display='none'}
 function drawScatter(){const rows=rowsFor(selectedGen()),maxX=80,maxY=80;const s=$('scatter');const L=74,T=18,W=346,H=346,bot=T+H;let html=`<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#fbfdfe" rx="8"/>`;for(let v=0;v<=maxX;v+=20){const x=L+W*v/maxX;html+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${bot}" stroke="#e4eef1"/><text x="${x}" y="${bot+25}" font-size="14" text-anchor="middle" fill="#628395">${v}</text>`}for(let v=0;v<=maxY;v+=20){const y=bot-H*v/maxY;html+=`<line x1="${L}" x2="${L+W}" y1="${y}" y2="${y}" stroke="#e4eef1"/><text x="${L-13}" y="${y+5}" font-size="14" text-anchor="end" fill="#628395">${v}</text>`}html+=`<text x="${L+W/2}" y="${bot+59}" text-anchor="middle" fill="#315e75" font-size="16" font-weight="700">Current use (%)</text><text x="16" y="${T+H/2}" transform="rotate(-90 16 ${T+H/2})" text-anchor="middle" fill="#315e75" font-size="16" font-weight="700">Most preferred (%)</text>`;
  rows.forEach(d=>{const x=L+W*d.use/maxX,y=bot-H*d.most/maxY,sel=focused===d.brand;html+=`<circle class="plot-point" tabindex="0" data-brand="${safe(d.brand)}" cx="${x}" cy="${y}" r="${sel?8.7:6.4}" stroke="white" stroke-width="2" fill="${sel?'#175c93':'#6ac5d9'}" fill-opacity="${sel?1:.8}"><title>${safe(d.brand)} · Current use ${pct(d.use)} · Most preferred ${pct(d.most)}</title></circle>`});s.innerHTML=html;s.querySelectorAll('.plot-point').forEach(el=>{const d=rows.find(x=>x.brand===el.dataset.brand);el.onpointermove=e=>tip(`${d.brand} · Use ${pct(d.use)} · MOST ${pct(d.most)}`,e.clientX,e.clientY);el.onpointerleave=hideTip;el.onclick=()=>setBrand(d.brand);el.onkeydown=e=>{if(e.key==='Enter')setBrand(d.brand)}})}
-function drawLine(){const s=$('linePlot'),m=$('compareMetric').value,names=compareBrands;const L=69,T=20,W=625,H=292,bot=T+H;const values=names.flatMap(b=>GENS.map(g=>row(b,g)[m]));const rawMax=Math.max(...values,0),rawMin=Math.min(...values,0);const lo=m==='net'?Math.min(0,Math.floor((rawMin-5)/10)*10):0;const hi=Math.max(20,Math.ceil((rawMax+5)/10)*10);let html=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="9" fill="#fbfdfe"/>`;for(let i=0;i<=4;i++){let value=lo+(hi-lo)*i/4;let y=bot-H*i/4;html+=`<line x1="${L}" y1="${y}" x2="${L+W}" y2="${y}" stroke="#e6eef2"/><text x="${L-12}" y="${y+5}" text-anchor="end" fill="#628395" font-size="13">${Number(value.toFixed(0))}</text>`}GENS.forEach((g,i)=>{let x=L+W*i/3;html+=`<text x="${x}" y="${bot+26}" font-size="13" text-anchor="middle" fill="#628395">${g==='Baby Boomers'?'Boomers':g}</text>`});
- names.forEach((b,index)=>{const col=COLORS[index],coords=GENS.map((g,i)=>({x:L+W*i/3,y:bot-H*(row(b,g)[m]-lo)/(hi-lo),value:row(b,g)[m],g}));html+=`<polyline points="${coords.map(p=>`${p.x},${p.y}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;coords.forEach(p=>{html+=`<circle class="plot-point" cx="${p.x}" cy="${p.y}" r="6" stroke="white" stroke-width="2" fill="${col}" data-brand="${safe(b)}" data-gen="${safe(p.g)}" tabindex="0"><title>${safe(b)} · ${p.g}: ${fmt(p.value,m)}</title></circle>`})});html+=`<text x="${L+W/2}" y="${bot+60}" text-anchor="middle" fill="#315e75" font-size="15" font-weight="700">Generation</text>`;s.innerHTML=html;s.querySelectorAll('.plot-point').forEach(el=>{let b=el.dataset.brand,g=el.dataset.gen;el.onpointermove=e=>tip(`${b} · ${g} · ${fmt(row(b,g)[m],m)}`,e.clientX,e.clientY);el.onpointerleave=hideTip;el.onclick=()=>setBrand(b);el.onkeydown=e=>{if(e.key==='Enter')setBrand(b)}});$('comparisonLegend').innerHTML=names.map((b,i)=>`<span class="legend-item" role="button" tabindex="0" data-brand="${safe(b)}"><i class="swatch" style="background:${COLORS[i]}"></i>${safe(b)}</span>`).join('')||'<span class="sub">Choose at least one brand</span>';$('comparisonLegend').querySelectorAll('.legend-item').forEach(el=>{el.onclick=()=>setBrand(el.dataset.brand);el.onkeydown=e=>{if(e.key==='Enter')setBrand(el.dataset.brand)}})}
+function drawLine(){
+ const s=$('linePlot'),m=$('compareMetric').value,names=compareBrands;
+ const L=69,T=20,W=625,H=292,bot=T+H,groupW=W/GENS.length;
+ const values=names.flatMap(b=>GENS.map(g=>row(b,g)[m]));
+ const rawMax=Math.max(...values,0),rawMin=Math.min(...values,0);
+ const lo=m==='net'?Math.min(0,Math.floor((rawMin-5)/10)*10):0;
+ const hi=Math.max(20,Math.ceil((rawMax+5)/10)*10);
+ const yFor=v=>bot-H*(v-lo)/(hi-lo),zeroY=yFor(0);
+ let html=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="9" fill="#fbfdfe"/>`;
+ for(let i=0;i<=4;i++){const value=lo+(hi-lo)*i/4,y=yFor(value);html+=`<line x1="${L}" y1="${y}" x2="${L+W}" y2="${y}" stroke="#e6eef2"/><text x="${L-12}" y="${y+5}" text-anchor="end" fill="#628395" font-size="13">${Number(value.toFixed(0))}</text>`}
+ html+=`<line x1="${L}" y1="${zeroY}" x2="${L+W}" y2="${zeroY}" stroke="#afc5ce" stroke-width="1.4"/>`;
+ GENS.forEach((g,i)=>{
+  const center=L+groupW*(i+.5),gap=3,barW=Math.min(22,(groupW*.78-gap*Math.max(names.length-1,0))/Math.max(names.length,1));
+  html+=`<text x="${center}" y="${bot+26}" font-size="13" text-anchor="middle" fill="#628395">${g==='Baby Boomers'?'Boomers':g}</text>`;
+  const total=names.length*barW+Math.max(names.length-1,0)*gap;
+  names.forEach((b,index)=>{
+   const value=row(b,g)[m],x=center-total/2+index*(barW+gap),valueY=yFor(value),y=Math.min(zeroY,valueY),height=Math.max(1,Math.abs(zeroY-valueY)),col=COLORS[index];
+   html+=`<rect class="plot-point" x="${x}" y="${y}" width="${barW}" height="${height}" rx="2" fill="${col}" stroke="white" stroke-width="1.2" data-brand="${safe(b)}" data-gen="${safe(g)}" tabindex="0" role="button" aria-label="${safe(b)} · ${safe(g)}: ${fmt(value,m)}"><title>${safe(b)} · ${g}: ${fmt(value,m)}</title></rect>`;
+  });
+ });
+ html+=`<text x="${L+W/2}" y="${bot+60}" text-anchor="middle" fill="#315e75" font-size="15" font-weight="700">Generation</text>`;
+ s.innerHTML=html;
+ s.querySelectorAll('.plot-point').forEach(el=>{const b=el.dataset.brand,g=el.dataset.gen;el.onpointermove=e=>tip(`${b} · ${g} · ${fmt(row(b,g)[m],m)}`,e.clientX,e.clientY);el.onpointerleave=hideTip;el.onclick=()=>setBrand(b);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBrand(b)}}});
+ $('comparisonLegend').innerHTML=names.map((b,i)=>`<span class="legend-item" role="button" tabindex="0" data-brand="${safe(b)}"><i class="swatch" style="background:${COLORS[i]}"></i>${safe(b)}</span>`).join('')||'<span class="sub">Choose at least one brand</span>';
+ $('comparisonLegend').querySelectorAll('.legend-item').forEach(el=>{el.onclick=()=>setBrand(el.dataset.brand);el.onkeydown=e=>{if(e.key==='Enter')setBrand(el.dataset.brand)}});
+}
 function drawDetails(){const b=focused||'Cash App',m=selectedMetric(),g=selectedGen(),d=row(b,g),rankingList=[...rowsFor(g)].sort((a,b)=>b[m]-a[m]),rank=rankingList.findIndex(x=>x.brand===b)+1;let gs=GENS.map(g=>row(b,g)).sort((a,b)=>b[m]-a[m]),highest=gs[0],lowest=gs.at(-1),gap=highest[m]-lowest[m];let avg=row(b,'Overall')[m];
 let rankNote=`Among 30 surveyed brands in ${g}`;if(m==='least')rankNote+=' · higher means more rejection';const inComparison=compareBrands.includes(b);const addBtn=`<button class="btn details-compare-action ${inComparison?'is-added':''}" id="addCompare" aria-pressed="${inComparison}" title="${inComparison?'Click to remove this brand from the comparison':'Add this brand to the comparison chart'}">${inComparison?'In comparison chart':'Add to comparison'}</button>`;
 $('details').innerHTML=`<div class="detail-header">${logo(b)}<div class="detail-heading"><h2>${safe(b)} at a glance</h2><p>Understand the numbers in context — not just as percentages</p></div>${addBtn}</div><div class="highlights"><div class="highlight"><span>${safe(METRICS[m].name)} · ${safe(g)}</span><strong>${fmt(d[m],m)}</strong><p>${safe(rankNote)}</p></div><div class="highlight"><span>Rank for selected metric</span><strong>#${rank} / 30</strong><p>Compared with brands in the same audience</p></div><div class="highlight"><span>Biggest generational spread</span><strong>${gap.toFixed(1)} pp</strong><p>${safe(highest.generation)} ${fmt(highest[m],m)} vs ${safe(lowest.generation)} ${fmt(lowest[m],m)}</p></div></div><div class="detailtable"><div class="cell head left">Measure</div>${GENS.map(g=>`<div class="cell head">${safe(g)}</div>`).join('')}${Object.entries(METRICS).map(([key,val])=>{const ds=GENS.map(g=>row(b,g)[key]);const max=Math.max(...ds),min=Math.min(...ds);return `<div class="cell left">${safe(val.name)}</div>${ds.map(x=>`<div class="cell ${x===max?'best':x===min?'low':''}">${fmt(x,key)}</div>`).join('')}`}).join('')}</div><p class="read-guide">Green cells mark a brand’s highest generation for each measure. Muted orange marks the lowest. ${safe(METRICS[m].description)}. These are survey percentages, not a customer conversion funnel</p>`;
@@ -248,13 +272,9 @@ function hexMix(a,b,t){
  const pb=b.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16));
  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');
 }
-function heatColor(value,scale,m){
- if(m==='net'){
-  const strength=Math.min(1,Math.abs(value)/Math.max(1,scale));
-  return value<0?hexMix('#f7f9f8','#d9aaa5',strength):hexMix('#f7f9f8','#65b9ae',strength);
- }
- const t=Math.max(0,Math.min(1,value/Math.max(1,scale)));
- return hexMix('#e5f3f1','#65b9ae',t);
+function heatColor(value,min,max){
+ const t=max===min?.5:Math.max(0,Math.min(1,(value-min)/(max-min)));
+ return hexMix('#eaf5f5','#287e89',t);
 }
 function drawHeatmap(){
  const metric=$('heatMetric').value, sort=$('heatSort').value;
@@ -264,15 +284,15 @@ function drawHeatmap(){
  if(sort==='gap')names.sort((a,b)=>maxGap(b,metric)-maxGap(a,metric));
  else if(sort==='high')names.sort((a,b)=>row(b,'Overall')[metric]-row(a,'Overall')[metric]);
  $('heatDescription').textContent=`${METRICS[metric].name} — ${METRICS[metric].description}. Each row is one brand, each column is a generation`;
- const swatches=metric==='net'?['#d9aaa5','#edddda','#f7f9f8','#cfe8e3','#65b9ae']:['#e5f3f1','#cfe8e3','#a9d8cf','#83c8bb','#65b9ae'];
+ const swatches=['#eaf5f5','#cfe6e4','#a9d3cf','#78b6b2','#287e89'];
  $('heatGradient').querySelectorAll('i').forEach((el,i)=>el.style.background=swatches[i]);
- $('heatLegend').textContent=metric==='net'?'Negative net preference  ←  0 pp  →  Positive net preference':'Lower value  →  Higher value';
+ $('heatLegend').textContent='Lower value  →  Higher value';
  const header=`<div class="heat-row heat-header" role="row"><div class="heat-brand" role="columnheader">Brand</div>${GENS.map(g=>`<div class="heat-cell" role="columnheader">${safe(g)}</div>`).join('')}</div>`;
  const body=names.map(b=>{
   let results=GENS.map(g=>({g,v:row(b,g)[metric],base:row(b,g).n}));
   return `<button class="heat-row heat-data-row ${focused===b?'heat-selected':''}" type="button" role="row" data-brand="${safe(b)}" aria-label="Open ${safe(b)} details">
     <span class="heat-brand" role="cell">${logo(b)}<span>${safe(b)}</span></span>
-    ${results.map(r=>{const bgcolor=heatColor(r.v,scale,metric), color=metric==='net'&&r.v<0?'#954b45':'#123e57';return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}
+    ${results.map(r=>{const bgcolor=heatColor(r.v,min,max), color=metric==='net'&&r.v<0?'#954b45':'#123e57';return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}
   </button>`
  }).join('');
  $('heatTable').innerHTML=header+body;
