@@ -158,6 +158,12 @@ main>.hero{margin-bottom:20px}
   .barrow{grid-template-columns:22px minmax(115px,170px) minmax(50px,1fr) 68px;gap:7px;padding-left:5px;padding-right:5px}
   .barrow .brandname b{font-size:12px}
 }
+.takeaways{margin:14px 0 0;padding:12px 16px;background:#f5fbf8;border:1px solid #d9eee3;border-left:3px solid var(--mint);border-radius:12px;font-size:13px;line-height:1.6;color:#2f5566}
+.takeaways h3{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--deep)}
+.takeaways ul{margin:0;padding-left:18px}
+.takeaways li+li{margin-top:3px}
+.takeaways .tk-note{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+.takeaways[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -174,23 +180,23 @@ main>.hero{margin-bottom:20px}
   <div class="field brand-field"><label id="brand-label">Find a brand</label><button type="button" class="control select-button" id="brandSelect" aria-labelledby="brand-label" aria-controls="brandDrop" aria-expanded="false"><span id="selectedText">All 30 brands</span></button><div id="brandDrop" class="dropdown"><input id="brandSearch" type="search" placeholder="Type to search brands" aria-label="Search brands" autocomplete="off"><div id="brandOptions" class="options"></div></div></div>
 </div>
  <div class="ranking-controls"><div class="smallfield"><label for="rankMode">Rank brands by</label><select id="rankMode" class="mini-select"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="gap">Largest generational gap</option></select></div><p id="metricInfo" class="metric-info"></p></div>
-  <div class="scale-note" id="barScale"></div><div class="rank-list" id="leaderboard"></div>
+  <div class="takeaways" id="tk-leader" hidden aria-live="polite"></div><div class="scale-note" id="barScale"></div><div class="rank-list" id="leaderboard"></div>
 </section>
 <section class="panel heatmap-panel" id="generation-heatmap" aria-labelledby="heatTitle">
   <div class="panelhead heat-head"><div><h2 id="heatTitle">Generational heatmap</h2><p class="sub">Find the biggest brand differences across the four generations</p></div><div class="heat-controls">
     <div class="smallfield"><label for="heatMetric">Explore metric</label><select id="heatMetric" class="mini-select"><option value="awareness">Brand awareness</option><option value="use">Currently using</option><option value="most">Most preferred</option><option value="least">Least preferred</option><option value="net">Net preference</option></select></div>
     <div class="smallfield"><label for="heatSort">Order brands</label><select id="heatSort" class="mini-select"><option value="gap">Largest age-group gap</option><option value="high">Highest overall score</option><option value="az">Brand name A–Z</option></select></div>
   </div></div>
-  <p class="heat-description" id="heatDescription"></p>
+  <p class="heat-description" id="heatDescription"></p><div class="takeaways" id="tk-heat" hidden aria-live="polite"></div>
   <div class="heat-scroll"><div class="heat-table" id="heatTable" role="table" aria-label="Survey results by brand and generation"></div></div>
   <div class="heat-foot"><div class="heat-gradient" id="heatGradient" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><span id="heatLegend">Lighter = lower value. Darker = higher value</span><span>Click any row to view brand details</span></div>
 </section>
 <div class="charts">
- <section class="panel chart-panel"><div><h2>Preference & usage map</h2><p class="sub">Discover which brands people want — and which they use</p></div><div class="plotwrap"><svg id="scatter" viewBox="0 0 500 450" role="img" aria-label="Scatter plot of current use versus most-preferred brands"></svg></div><p class="chart-note">Each dot is one brand · Hover for numbers · Click for details</p></section>
- <section class="panel chart-panel"><div><h2>Compare brands by generation</h2><p class="sub">See how up to five brands perform across age groups</p></div><div class="comp-bar"><select id="compareMetric" class="mini-select" aria-label="Comparison chart metric"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="net">Net preference</option></select><div class="comparepicker"><button id="compareBtn" type="button" class="btn" aria-expanded="false" aria-controls="compareMenu">Choose brands</button><div class="pickerpop" id="compareMenu"><input id="compareSearch" type="search" autocomplete="off" placeholder="Search all 30 brands" aria-label="Search comparison brands"><div class="checks" id="compareChecks"></div><div class="pickerhint" id="pickerHint">Select up to 5 brands</div></div></div></div><div class="plotwrap"><svg id="linePlot" viewBox="0 0 750 390" role="img" aria-label="Grouped bar chart comparing brands across four generations"></svg></div><div class="legend" id="comparisonLegend"></div>
+ <section class="panel chart-panel"><div><h2>Preference & usage map</h2><p class="sub">Discover which brands people want — and which they use</p></div><div class="plotwrap"><svg id="scatter" viewBox="0 0 500 450" role="img" aria-label="Scatter plot of current use versus most-preferred brands"></svg></div><p class="chart-note">Each dot is one brand · Hover for numbers · Click for details</p><div class="takeaways" id="tk-scatter" hidden aria-live="polite"></div></section>
+ <section class="panel chart-panel"><div><h2>Compare brands by generation</h2><p class="sub">See how up to five brands perform across age groups</p></div><div class="comp-bar"><select id="compareMetric" class="mini-select" aria-label="Comparison chart metric"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="net">Net preference</option></select><div class="comparepicker"><button id="compareBtn" type="button" class="btn" aria-expanded="false" aria-controls="compareMenu">Choose brands</button><div class="pickerpop" id="compareMenu"><input id="compareSearch" type="search" autocomplete="off" placeholder="Search all 30 brands" aria-label="Search comparison brands"><div class="checks" id="compareChecks"></div><div class="pickerhint" id="pickerHint">Select up to 5 brands</div></div></div></div><div class="plotwrap"><svg id="linePlot" viewBox="0 0 750 390" role="img" aria-label="Grouped bar chart comparing brands across four generations"></svg></div><div class="legend" id="comparisonLegend"></div><div class="takeaways" id="tk-compare" hidden aria-live="polite"></div>
  </section>
 </div>
-<section class="panel details-panel" id="brand-details"><div id="details" aria-live="polite"></div></section>
+<section class="panel details-panel" id="brand-details"><div id="details" aria-live="polite"></div><div class="takeaways" id="tk-details" hidden aria-live="polite"></div></section>
 <section class="panel directory-panel" id="brand-directory"><div class="panelhead"><div><h2>Browse all 30 brands</h2><p class="sub">Choose a brand to explore its results across generations</p></div></div><div class="brandgrid" id="brandCards"></div></section>
 <p class="notes">Source: Intuify financial-services survey · Cleaned sample n = 982 · Unweighted descriptive results · Rankings compare the 30 brands in this survey, not the full market · Net preference = MOST − LEAST in percentage points · These results show associations, not causes · Brand symbols are trademarks of their respective owners</p>
 <footer class="footer">Financial Brand Explorer · Independent academic dashboard prototype</footer></main><div id="tooltip" role="status"></div>
@@ -302,6 +308,24 @@ $('heatMetric').addEventListener('change',drawHeatmap);
 $('heatSort').addEventListener('change',drawHeatmap);
 
 function drawCards(){$('brandCards').innerHTML=ALL.map(b=>`<button type="button" class="brandcard" data-brand="${safe(b)}" aria-label="View details for ${safe(b)}"><span class="brand-identity">${logo(b)}<span class="name">${safe(b)}</span></span></button>`).join('');$('brandCards').querySelectorAll('.brandcard').forEach(el=>el.onclick=()=>setBrand(el.dataset.brand))}
+
+// ---- Key takeaways: rule-based text from data/insights.json (built by scripts/build_insights.py) ----
+let INSIGHTS=null;
+const TK_PHRASE={awareness:'awareness',use:'current use',most:'most-preferred share',least:'least-preferred share',net:'net preference'};
+const TK_NOTE='Rule-based summary of this survey sample · generation gaps tested at p &lt; 0.05 (Holm-corrected)';
+const tkLines=k=>INSIGHTS&&INSIGHTS[k]?INSIGHTS[k].sentences:null;
+function tkShow(id,lines){const el=$(id);if(!el)return;if(!lines||!lines.length){el.hidden=true;el.innerHTML='';return}el.hidden=false;el.innerHTML=`<h3>Key takeaways</h3><ul>${lines.map(s=>`<li>${safe(s)}</li>`).join('')}</ul><p class="tk-note">${TK_NOTE}</p>`}
+function tkCompare(){if(!INSIGHTS)return tkShow('tk-compare',null);const m=$('compareMetric').value,lines=[];
+ if(compareBrands.length>1){const leaders=GENS.map(g=>[...compareBrands].sort((a,b)=>row(b,g)[m]-row(a,g)[m])[0]);if(new Set(leaders).size===1)lines.push(`Of the selected brands, ${leaders[0]} has the highest ${TK_PHRASE[m]} in all four generations.`)}
+ compareBrands.forEach(b=>{const f=INSIGHTS[`brand|${b}|${m}`]?.facts;if(!f)return;const verdict=f.significant===true?'a statistically significant gap':f.significant===false?'within sampling variation':'not tested';lines.push(`${b}: highest among ${f.high_gen} (${fmt(f.high,m)}), lowest among ${f.low_gen} (${fmt(f.low,m)}) — ${f.gap.toFixed(1)} pp, ${verdict}.`)});
+ tkShow('tk-compare',lines)}
+function drawTakeaways(){const m=selectedMetric(),g=selectedGen();tkShow('tk-leader',tkLines(`leaderboard|${m}|${g}`));tkShow('tk-scatter',tkLines(`scatter|${g}`));tkShow('tk-heat',tkLines(`heatmap|${$('heatMetric').value}`));tkShow('tk-details',tkLines(`brand|${focused||'Cash App'}|${m}`));tkCompare()}
+{const _render=render,_drawLine=drawLine,_drawDetails=drawDetails;
+ render=function(){_render();drawTakeaways()};
+ drawLine=function(){_drawLine();tkCompare()};
+ drawDetails=function(){_drawDetails();if(INSIGHTS)tkShow('tk-details',tkLines(`brand|${focused||'Cash App'}|${selectedMetric()}`))};}
+$('heatMetric').addEventListener('change',()=>INSIGHTS&&tkShow('tk-heat',tkLines(`heatmap|${$('heatMetric').value}`)));
+fetch('data/insights.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.insights){INSIGHTS=j.insights;drawTakeaways()}}).catch(()=>{});
 $('generation').onchange=render;$('metric').onchange=render;$('rankMode').onchange=drawRanking;$('compareMetric').onchange=drawLine;
 drawCards();render();
 </script>

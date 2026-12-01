@@ -253,7 +253,8 @@ def heatmap(idx, brands, metric, gaps):
 
 def brand_detail(idx, brands, brand, metric, gaps, ranks):
     g = gaps[metric][brand]
-    facts = {"high": g["high"], "low": g["low"], "gap": round(g["gap"], 1)}
+    facts = {"high": g["high"], "low": g["low"], "gap": round(g["gap"], 1),
+             "high_gen": g["high_gen"], "low_gen": g["low_gen"], "significant": g["significant"]}
     label = METRICS[metric]
     base = (f"{possessive(brand)} {label} is highest among {g['high_gen']} ({fmt(g['high'], metric)}) "
             f"and lowest among {g['low_gen']} ({fmt(g['low'], metric)})")
@@ -285,7 +286,7 @@ def flatten_numbers(obj) -> set[str]:
     if isinstance(obj, dict):
         for v in obj.values():
             out |= flatten_numbers(v)
-    elif isinstance(obj, (int, float)):
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
         out |= {f"{obj:.1f}", f"{abs(obj):.1f}", str(int(obj)) if float(obj).is_integer() else ""}
     return out - {""}
 
