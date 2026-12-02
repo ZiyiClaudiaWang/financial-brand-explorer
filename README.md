@@ -9,10 +9,10 @@ An interactive dashboard for exploring how financial-services brand awareness, u
 - **Brand leaderboard** — rank 30 brands by awareness, current use, most preferred, least preferred, or net preference; compare overall results or individual generations
 - **Preference & usage map** — see how reported current use and most-preferred selections relate across brands
 - **Brand comparison** — compare up to five brands across Gen Z, Millennials, Gen X, and Baby Boomers
-- **Generational heatmap** — scan brand-by-generation differences and sort by metric or generational gap
+- **Generational heatmap** — scan brand-by-generation differences using a single teal color scale; select a metric, sort brands, and view the highest-minus-lowest generation gap (pp)
 - **Brand details** — view a brand's results, within-survey rank, and differences across generations
 - **Key takeaways** — each chart has a short plain-language summary that updates with the selected filters
-- **How to read this dashboard** — a short guide at the top that defines every measure and the main caveats
+- **How to read this dashboard** — a compact, collapsed-by-default guide defining the measures and interpretation caveats
 
 ## Data & interpretation
 
@@ -48,6 +48,16 @@ python -m http.server 8000
 
 ## Status
 
-**MVP · V9** — ready for team review. Further changes will be guided by feedback from the project team
+**Final dashboard version · December 2026** — feature-complete supporting deliverable for the Intuify practicum. The final presentation remains the primary deliverable.
+
+### Final updates
+
+- Integrated the insights and readability improvements from PR #1, with one concise descriptive takeaway per chart.
+- Removed statistical significance tests and the pre-generated insights pipeline; summaries now use the existing aggregated metrics directly.
+- Preserved the original single-color heatmap palette and added a generational gap column.
+- Retained grouped comparison bars for up to five brands and the preference–usage reference line.
+- Improved spacing between the heatmap takeaway and the table.
+
+The dashboard is intended for descriptive exploration and presentation support, not formal statistical inference. Final browser acceptance and client feedback are not recorded here.
 
 *Developed as an academic research prototype in the Columbia University QMSS × Intuify practicum. This is not an official Intuify product. Brand names and logos belong to their respective owners.*
