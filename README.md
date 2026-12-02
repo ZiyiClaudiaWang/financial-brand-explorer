@@ -11,6 +11,8 @@ An interactive dashboard for exploring how financial-services brand awareness, u
 - **Brand comparison** — compare up to five brands across Gen Z, Millennials, Gen X, and Baby Boomers
 - **Generational heatmap** — scan brand-by-generation differences and sort by metric or generational gap
 - **Brand details** — view a brand's results, within-survey rank, and differences across generations
+- **Key takeaways** — each chart has a short plain-language summary that updates with the selected filters
+- **How to read this dashboard** — a short guide at the top that defines every measure and the main caveats
 
 ## Data & interpretation
 
@@ -26,6 +28,10 @@ The dashboard uses a **cleaned, unweighted survey sample of 982 respondents** ac
 
 Results describe **this survey sample**, not population market shares or causal effects. Preference and usage are separate measures, not stages of a conversion funnel
 
+## Key takeaways
+
+Each chart shows one short descriptive insight calculated in the browser from the displayed brand metrics. Summaries follow the selected metric, audience, ranking mode and comparison brands where applicable. No statistical tests or AI API are used.
+
 ## Project files
 
 - `index.html` — interactive, browser-based dashboard
@@ -33,6 +39,12 @@ Results describe **this survey sample**, not population market shares or causal 
 - `assets/logos/` — brand logos used in the dashboard
 
 The dashboard is a static site published with **GitHub Pages**, with no backend or account required. Open the link above to explore it; updates to the published `main` branch are reflected on the site after deployment
+
+
+```bash
+python -m http.server 8000
+# then open http://localhost:8000
+```
 
 ## Status
 
