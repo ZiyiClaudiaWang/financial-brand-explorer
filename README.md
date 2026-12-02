@@ -28,34 +28,18 @@ The dashboard uses a **cleaned, unweighted survey sample of 982 respondents** ac
 
 Results describe **this survey sample**, not population market shares or causal effects. Preference and usage are separate measures, not stages of a conversion funnel
 
-## How the Key takeaways are generated
+## Key takeaways
 
-The takeaway text is **rule-based and precomputed** — no AI model or API is called when the page loads. `scripts/build_insights.py` reads `data/brand_metrics.json`, fills fixed sentence templates, and writes `data/insights.json` (185 entries covering the leaderboard, heatmap, preference & usage map and brand details). The brand comparison chart builds its sentences in the browser from the same data, because users can pick any combination of brands
-
-| Rule | Detail |
-| --- | --- |
-| Generation gaps | Two-proportion z-test between a brand's highest and lowest generation, Holm-corrected across the 30 brands for each measure (α = 0.05). Only significant gaps are described as higher or lower |
-| Comparisons within one audience | Two shares from the same respondents are not independent, so a gap is called "clear" only if it exceeds a conservative worst-case bound |
-| Net preference | Described only; not tested for significance |
-| Wording | Sentences describe the sample. The build fails if any number in a sentence does not come from the data, or if causal or market-share wording appears (e.g. "because", "drives", "market share") |
-
-To regenerate the text after the data changes:
-
-```bash
-python scripts/build_insights.py
-```
+Each chart shows one short descriptive insight calculated in the browser from the displayed brand metrics. Summaries follow the selected metric, audience, ranking mode and comparison brands where applicable. No statistical tests or AI API are used.
 
 ## Project files
 
 - `index.html` — interactive, browser-based dashboard
 - `data/brand_metrics.json` — aggregated brand-by-generation metrics
-- `data/insights.json` — precomputed Key takeaways text, generated from the metrics
-- `scripts/build_insights.py` — builds and validates `data/insights.json`
 - `assets/logos/` — brand logos used in the dashboard
 
 The dashboard is a static site published with **GitHub Pages**, with no backend or account required. Open the link above to explore it; updates to the published `main` branch are reflected on the site after deployment
 
-To preview locally, serve the folder rather than opening `index.html` directly (browsers block the page from loading `data/insights.json` from a local file, so the Key takeaways boxes stay hidden):
 
 ```bash
 python -m http.server 8000
