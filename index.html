@@ -177,10 +177,12 @@ main>.hero{margin-bottom:20px}
 .heat-table{min-width:810px}
 .heat-gapcell .heat-tile{background:#f1f4f6;color:#3d6175;font-weight:600;border:1px dashed #d3e0e6}
 
-.spotlight-panel{margin-bottom:19px}
+.spotlight-panel,.leaderboard-results{margin-top:20px;padding-top:17px;border-top:1px solid var(--border)}
+.leaderboard-results{scroll-margin-top:16px}
+.spotlight-panel>h3,.leaderboard-results>h3{margin:0 0 4px;font-size:18px;line-height:1.4}
 .spotlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 .spotlight-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px 16px;background:var(--light);border:1px solid var(--border);border-radius:14px}
-.spotlight-card h3{margin:0;font-size:15px;line-height:1.4}
+.spotlight-card h4{margin:0;font-size:15px;line-height:1.4}
 .spotlight-list{list-style:none;width:100%;padding:0;margin:0;font-size:14px}
 .spotlight-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0}
 .spotlight-list li+li{border-top:1px solid var(--border)}
@@ -190,7 +192,7 @@ main>.hero{margin-bottom:20px}
 .spotlight-gap-result{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;margin:0}
 .spotlight-gap-value{font-size:22px}
 .spotlight-card .spotlight-link{margin-top:auto;min-height:40px;padding:6px 11px;font-size:13px}
-#leader-title:focus-visible{outline:3px solid #42bcd2;outline-offset:3px}
+#leaderboard-results-title:focus-visible{outline:3px solid #42bcd2;outline-offset:3px}
 @media(max-width:800px){.spotlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotlight-card:last-child{grid-column:1/-1}}
 @media(max-width:560px){.spotlight-grid{grid-template-columns:1fr}.spotlight-card:last-child{grid-column:auto}}
 </style>
@@ -207,42 +209,46 @@ main>.hero{margin-bottom:20px}
 <dt>Net preference</dt><dd>Most preferred minus least preferred, in percentage points (pp)</dd></dl>
 <p>Based on 982 unweighted survey responses. Results describe this sample, not market shares or causal effects. Usage and preference are separate measures.</p></details>
 
-<section class="panel spotlight-panel" id="what-stands-out" aria-labelledby="spotlight-title">
- <h2 id="spotlight-title">What stands out</h2>
- <p class="sub" id="spotlight-context" aria-live="polite"></p>
- <div class="spotlight-grid">
-  <article class="spotlight-card">
-   <h3 id="spotlight-high-title">Top 3 brands</h3>
-   <ul class="spotlight-list" id="spotlight-high" role="list"></ul>
-   <p class="spotlight-tie" id="spotlight-high-tie" hidden></p>
-   <button type="button" class="btn spotlight-link" data-spotlight-ranking="high" aria-label="More details: highest values" aria-controls="leader-section">More details</button>
-  </article>
-  <article class="spotlight-card">
-   <h3 id="spotlight-low-title">Bottom 3 brands</h3>
-   <ul class="spotlight-list" id="spotlight-low" role="list"></ul>
-   <p class="spotlight-tie" id="spotlight-low-tie" hidden></p>
-   <button type="button" class="btn spotlight-link" data-spotlight-ranking="low" aria-label="More details: lowest values" aria-controls="leader-section">More details</button>
-  </article>
-  <article class="spotlight-card">
-   <h3>Largest generational skew</h3>
-   <p class="sub">Across all four generations</p>
-   <p class="spotlight-gap-result"><strong id="spotlight-gap-brand"></strong><strong class="spotlight-gap-value" id="spotlight-gap-value"></strong></p>
-   <p class="sub" id="spotlight-gap-direction"></p>
-   <button type="button" class="btn spotlight-link" data-spotlight-ranking="gap" aria-label="More details: generational gaps" aria-controls="leader-section">More details</button>
-  </article>
- </div>
-</section>
-
 <section class="panel leaderboard-panel" id="leader-section" aria-labelledby="leader-title">
- <div class="panelhead"><div><h2 id="leader-title" tabindex="-1">Brand leaderboard</h2><p class="sub leader-headline" id="leaderHeadline" aria-live="polite">Explore how financial brands perform across different generations</p></div></div>
+ <div class="panelhead"><div><h2 id="leader-title">Brand leaderboard</h2><p class="sub leader-headline" id="leaderHeadline" aria-live="polite">Explore how financial brands perform across different generations</p></div></div>
  <div class="toolbar leaderboard-filters">
 
   <div class="field"><label for="generation">Choose an audience</label><select id="generation" class="control"><option>Overall</option><option>Gen Z</option><option>Millennials</option><option>Gen X</option><option>Baby Boomers</option></select></div>
   <div class="field"><label for="metric">Compare by</label><select id="metric" class="control"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="least">Least preferred</option><option value="net">Net preference</option></select></div>
   <div class="field brand-field"><label id="brand-label">Find a brand</label><button type="button" class="control select-button" id="brandSelect" aria-labelledby="brand-label" aria-controls="brandDrop" aria-expanded="false"><span id="selectedText">All 30 brands</span></button><div id="brandDrop" class="dropdown"><input id="brandSearch" type="search" placeholder="Type to search brands" aria-label="Search brands" autocomplete="off"><div id="brandOptions" class="options"></div></div></div>
 </div>
+
+<section class="spotlight-panel" id="what-stands-out" aria-labelledby="spotlight-title">
+ <h3 id="spotlight-title">What stands out</h3>
+ <p class="sub" id="spotlight-context" aria-live="polite"></p>
+ <div class="spotlight-grid">
+  <article class="spotlight-card">
+   <h4 id="spotlight-high-title">Top 3 brands</h4>
+   <ul class="spotlight-list" id="spotlight-high" role="list"></ul>
+   <p class="spotlight-tie" id="spotlight-high-tie" hidden></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="high" aria-label="More details: highest values" aria-controls="leaderboard-results">More details</button>
+  </article>
+  <article class="spotlight-card">
+   <h4 id="spotlight-low-title">Bottom 3 brands</h4>
+   <ul class="spotlight-list" id="spotlight-low" role="list"></ul>
+   <p class="spotlight-tie" id="spotlight-low-tie" hidden></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="low" aria-label="More details: lowest values" aria-controls="leaderboard-results">More details</button>
+  </article>
+  <article class="spotlight-card">
+   <h4>Largest generational skew</h4>
+   <p class="sub">Across all four generations</p>
+   <p class="spotlight-gap-result"><strong id="spotlight-gap-brand"></strong><strong class="spotlight-gap-value" id="spotlight-gap-value"></strong></p>
+   <p class="sub" id="spotlight-gap-direction"></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="gap" aria-label="More details: generational gaps" aria-controls="leaderboard-results">More details</button>
+  </article>
+ </div>
+</section>
+
+<section class="leaderboard-results" id="leaderboard-results" aria-labelledby="leaderboard-results-title">
+ <h3 id="leaderboard-results-title" tabindex="-1">Full brand rankings</h3>
  <div class="ranking-controls"><div class="smallfield"><label for="rankMode">Rank brands by</label><select id="rankMode" class="mini-select"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="gap">Largest generational gap</option></select></div><p id="metricInfo" class="metric-info"></p></div>
   <div class="takeaways" id="tk-leader" hidden aria-live="polite"></div><div class="scale-note" id="barScale"></div><div class="rank-list" id="leaderboard"></div>
+</section>
 </section>
 <section class="panel heatmap-panel" id="generation-heatmap" aria-labelledby="heatTitle">
   <div class="panelhead heat-head"><div><h2 id="heatTitle">Generational heatmap</h2><p class="sub">Find the biggest brand differences across the four generations</p></div><div class="heat-controls">
@@ -417,8 +423,8 @@ document.querySelectorAll('[data-spotlight-ranking]').forEach(button=>{
   $('rankMode').value=button.dataset.spotlightRanking;
   drawRanking();
   $('leaderboard').scrollTop=0;
-  $('leader-title').focus({preventScroll:true});
-  $('leader-section').scrollIntoView({block:'start'});
+  $('leaderboard-results-title').focus({preventScroll:true});
+  $('leaderboard-results').scrollIntoView({block:'start'});
  });
 });
 
