@@ -184,12 +184,14 @@ main>.hero{margin-bottom:20px}
 .spotlight-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px 16px;background:var(--light);border:1px solid var(--border);border-radius:14px}
 .spotlight-card h4{margin:0;font-size:15px;line-height:1.4}
 .spotlight-list{list-style:none;width:100%;padding:0;margin:0;font-size:14px}
-.spotlight-list li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0}
+.spotlight-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 .spotlight-list li+li{border-top:1px solid var(--border)}
-.spotlight-list li span{min-width:0;overflow-wrap:anywhere}
+.spotlight-brand{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.spotlight-brand .brandlogo{width:20px;height:20px;min-width:20px;flex:0 0 20px}
+.spotlight-brand-name{min-width:0;overflow-wrap:anywhere}
 .spotlight-list strong,.spotlight-gap-value{color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
 .spotlight-tie{margin:0;color:var(--muted);font-size:12px}
-.spotlight-gap-result{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%;margin:0}
+.spotlight-gap-result{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0}
 .spotlight-gap-value{font-size:22px}
 .spotlight-card .spotlight-link{margin-top:auto;min-height:40px;padding:6px 11px;font-size:13px}
 #leaderboard-results-title:focus-visible{outline:3px solid #42bcd2;outline-offset:3px}
@@ -392,6 +394,10 @@ function tkGapText(f,m){return f.b+': '+f.hi.g+' '+fmt(f.hi.v,m)+' vs '+f.lo.g+'
 function spotlightValue(value,metric){
  return (metric==='net'&&value>0?'+':'')+fmt(value,metric);
 }
+function spotlightBrand(brand){
+ const image=LOGOS[brand]?`<img class="brandlogo" src="${safe(LOGOS[brand])}" alt="" decoding="async">`:'';
+ return `<span class="spotlight-brand">${image}<span class="spotlight-brand-name">${safe(brand)}</span></span>`;
+}
 function drawSpotlight(){
  const metric=selectedMetric(),audience=selectedGen();
  const context=`${audience} (n=${rowsFor(audience)[0].n}) · ${METRICS[metric].name}`;
@@ -402,7 +408,7 @@ function drawSpotlight(){
  for(const mode of ['high','low']){
   const items=ranking(mode);
   $('spotlight-'+mode).innerHTML=items.slice(0,3).map(d=>
-   `<li><span>${safe(d.brand)}</span><strong>${spotlightValue(d[metric],metric)}</strong></li>`
+   `<li>${spotlightBrand(d.brand)}<strong>${spotlightValue(d[metric],metric)}</strong></li>`
   ).join('');
   const tied=items.slice(3).filter(d=>d[metric]===items[2]?.[metric]).length;
   const tieNote=$('spotlight-'+mode+'-tie');
@@ -412,7 +418,7 @@ function drawSpotlight(){
 
  const gap=tkGap(ranking('gap')[0].brand,metric);
  const generationNames=value=>GENS.filter(g=>row(gap.b,g)[metric]===value).join(' / ');
- $('spotlight-gap-brand').textContent=gap.b;
+ $('spotlight-gap-brand').innerHTML=spotlightBrand(gap.b);
  $('spotlight-gap-value').textContent=`${gap.gap.toFixed(1)} pp`;
  $('spotlight-gap-direction').textContent=gap.gap===0?'Equal across all four generations':
   `${generationNames(gap.hi.v)} (${spotlightValue(gap.hi.v,metric)}) higher than ${generationNames(gap.lo.v)} (${spotlightValue(gap.lo.v,metric)}).`;
