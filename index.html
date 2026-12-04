@@ -437,7 +437,12 @@ document.querySelectorAll('[data-spotlight-ranking]').forEach(button=>{
 function tkLeader(){const m=selectedMetric(),g=selectedGen(),mode=$('rankMode').value,top=ranking()[0];if(!top)return;const who=g==='Overall'?'all respondents':g;
  $('leaderHeadline').textContent='Explore how financial brands perform across different generations';
  tkShow('tk-leader',mode==='gap'?'Largest generational gap in '+TK_PHRASE[m]+': '+tkGapText(tkGap(top.brand,m),m):'Among '+who+', '+top.brand+' has the '+(mode==='low'?'lowest':'highest')+' '+TK_PHRASE[m]+' ('+fmt(top[m],m)+').')}
-function tkScatter(){const rs=rowsFor(selectedGen());const sorted=[...rs].sort((a,b)=>Math.abs(b.most-b.use)-Math.abs(a.most-a.use));const d=sorted[0];tkShow('tk-scatter',d?d.brand+' has the largest absolute preference–usage gap: '+pct(d.most)+' most preferred vs '+pct(d.use)+' currently using.':'')}
+function tkScatter(){const rs=rowsFor(selectedGen());const sorted=[...rs].sort((a,b)=>Math.abs(b.most-b.use)-Math.abs(a.most-a.use));const d=sorted[0];if(!d)return tkShow('tk-scatter','');
+ const topLine=d.brand+' has the largest absolute preference–usage gap: '+pct(d.most)+' most preferred vs '+pct(d.use)+' currently using.';
+ const f=focused&&focused!==d.brand?rs.find(r=>r.brand===focused):null;
+ if(!f)return tkShow('tk-scatter',topLine);
+ const diff=f.most-f.use,side=Math.abs(diff)<0.05?'about as many people prefer it as use it':diff>0?'more people prefer it than use it ('+Math.abs(diff).toFixed(1)+' pp above the line)':'more people use it than prefer it ('+Math.abs(diff).toFixed(1)+' pp below the line)';
+ tkShow('tk-scatter',f.brand+': '+pct(f.most)+' most preferred vs '+pct(f.use)+' currently using, so '+side+'. Largest gap overall: '+d.brand+'.')}
 function tkHeat(){const m=$('heatMetric').value;const f=ALL.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-heat',f?'Largest '+TK_PHRASE[m]+' gap: '+tkGapText(f,m):'')}
 function tkCompare(){const m=$('compareMetric').value;const f=compareBrands.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-compare',f?'Largest generational gap among selected brands: '+tkGapText(f,m):'')}
 function tkDetails(){const m=selectedMetric();tkShow('tk-details',tkGapText(tkGap(focused||'Cash App',m),m))}
