@@ -266,7 +266,7 @@ main>.hero{margin-bottom:20px}
  <section class="panel chart-panel"><div><h2>Compare brands by generation</h2><p class="sub">See how up to five brands perform across age groups</p></div><div class="comp-bar"><select id="compareMetric" class="mini-select" aria-label="Comparison chart metric"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="net">Net preference</option></select><div class="comparepicker"><button id="compareBtn" type="button" class="btn" aria-expanded="false" aria-controls="compareMenu">Choose brands</button><div class="pickerpop" id="compareMenu"><input id="compareSearch" type="search" autocomplete="off" placeholder="Search all 30 brands" aria-label="Search comparison brands"><div class="checks" id="compareChecks"></div><div class="pickerhint" id="pickerHint">Select up to 5 brands</div></div></div></div><div class="plotwrap"><svg id="linePlot" viewBox="0 0 750 390" role="img" aria-label="Grouped bar chart comparing brands across four generations"></svg></div><div class="legend" id="comparisonLegend"></div><div class="takeaways" id="tk-compare" hidden aria-live="polite"></div>
  </section>
 </div>
-<section class="panel details-panel" id="brand-details"><div id="details" aria-live="polite"></div><div class="takeaways" id="tk-details" hidden aria-live="polite"></div></section>
+<section class="panel details-panel" id="brand-details"><div id="details" aria-live="polite"></div></section>
 <section class="panel directory-panel" id="brand-directory"><div class="panelhead"><div><h2>Browse all 30 brands</h2><p class="sub">Choose a brand to explore its results across generations</p></div></div><div class="brandgrid" id="brandCards"></div></section>
 <p class="notes">Source: Intuify financial-services survey · Cleaned sample n = 982 · Unweighted descriptive results · Rankings compare the 30 brands in this survey, not the full market · Net preference = MOST − LEAST in percentage points · These results show associations, not causes · Brand symbols are trademarks of their respective owners</p>
 <footer class="footer">Financial Brand Explorer · Independent academic dashboard prototype</footer></main><div id="tooltip" role="status"></div>
@@ -354,6 +354,12 @@ function hexMix(a,b,t){
  const pb=b.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16));
  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join('');
 }
+// Pick dark or white tile text, whichever has higher contrast on the tile colour
+function tileText(hex,darkText){
+ const c=hex.match(/[\da-f]{2}/gi).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);
+ const L=.2126*c[0]+.7152*c[1]+.0722*c[2];
+ return L<.266?'#ffffff':darkText;
+}
 function heatColor(value,min,max){
  const t=max===min?.5:Math.max(0,Math.min(1,(value-min)/(max-min)));
  return hexMix('#eaf5f5','#287e89',t);
@@ -374,7 +380,7 @@ function drawHeatmap(){
   let results=GENS.map(g=>({g,v:row(b,g)[metric],base:row(b,g).n}));
   return `<button class="heat-row heat-data-row ${focused===b?'heat-selected':''}" type="button" role="row" data-brand="${safe(b)}" aria-label="Open ${safe(b)} details">
     <span class="heat-brand" role="cell">${logo(b)}<span>${safe(b)}</span></span>
-    ${results.map(r=>{const bgcolor=heatColor(r.v,min,max), color=metric==='net'&&r.v<0?'#954b45':'#123e57';return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}<span class="heat-cell heat-gapcell" role="cell"><span class="heat-tile" title="${safe(b)} · highest minus lowest generation">${maxGap(b,metric).toFixed(1)} pp</span></span>
+    ${results.map(r=>{const bgcolor=heatColor(r.v,min,max), color=tileText(bgcolor,metric==='net'&&r.v<0?'#954b45':'#123e57');return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}<span class="heat-cell heat-gapcell" role="cell"><span class="heat-tile" title="${safe(b)} · highest minus lowest generation">${maxGap(b,metric).toFixed(1)} pp</span></span>
   </button>`
  }).join('');
  $('heatTable').innerHTML=header+body;
@@ -445,9 +451,8 @@ function tkScatter(){const rs=rowsFor(selectedGen());const sorted=[...rs].sort((
  tkShow('tk-scatter',f.brand+': '+pct(f.most)+' most preferred vs '+pct(f.use)+' currently using, so '+side+'. Largest gap overall: '+d.brand+'.')}
 function tkHeat(){const m=$('heatMetric').value;const f=ALL.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-heat',f?'Largest '+TK_PHRASE[m]+' gap: '+tkGapText(f,m):'')}
 function tkCompare(){const m=$('compareMetric').value;const f=compareBrands.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-compare',f?'Largest generational gap among selected brands: '+tkGapText(f,m):'')}
-function tkDetails(){const m=selectedMetric();tkShow('tk-details',tkGapText(tkGap(focused||'Cash App',m),m))}
-{const r=drawRanking,h=drawHeatmap,l=drawLine,d=drawDetails,sc=drawScatter;
- drawRanking=function(){r();tkLeader()};drawHeatmap=function(){h();tkHeat()};drawLine=function(){l();tkCompare()};drawDetails=function(){d();tkDetails()};drawScatter=function(){sc();tkScatter()};}
+{const r=drawRanking,h=drawHeatmap,l=drawLine,sc=drawScatter;
+ drawRanking=function(){r();tkLeader()};drawHeatmap=function(){h();tkHeat()};drawLine=function(){l();tkCompare()};drawScatter=function(){sc();tkScatter()};}
 $('heatMetric').addEventListener('change',tkHeat);
 $('generation').onchange=render;$('metric').onchange=render;$('rankMode').onchange=drawRanking;$('compareMetric').onchange=drawLine;
 drawCards();render();
