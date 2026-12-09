@@ -6,7 +6,6 @@ An interactive dashboard for exploring how financial-services brand awareness, u
 
 ## What you can explore
 
-- **What stands out** — dynamic top-three and bottom-three brand summaries for the selected audience and metric, plus the largest gap across all four generations; More details opens the corresponding full ranking
 
 - **Brand leaderboard** — rank 30 brands by awareness, current use, most preferred, least preferred, or net preference; compare overall results or individual generations
 - **Preference & usage map** — see how reported current use and most-preferred selections relate across brands
@@ -54,7 +53,8 @@ python -m http.server 8000
 
 ### Final updates
 
-- Integrated PR #2: compact leaderboard spotlight cards with ranking shortcuts and cutoff tie notes.
+- Removed redundant leaderboard summary cards and the brand-detail takeaway; simplified the heatmap gap column to plain numbers and improved contrast on dark heatmap tiles.
+
 
 - Integrated the insights and readability improvements from PR #1, with one concise descriptive takeaway per chart.
 - Removed statistical significance tests and the pre-generated insights pipeline; summaries now use the existing aggregated metrics directly.
