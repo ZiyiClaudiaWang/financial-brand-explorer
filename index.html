@@ -184,6 +184,27 @@ main>.hero{margin-bottom:20px}
 #leaderboard-results-title:focus-visible{outline:3px solid #42bcd2;outline-offset:3px}
 
 .header-nav{display:flex;align-items:center;gap:12px;white-space:nowrap}.header-nav a{color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:none;transition:color .18s}.header-nav a:hover,.header-nav a:focus-visible{color:#155b79;text-decoration:underline;text-underline-offset:5px}.header-separator{opacity:.45}@media(max-width:540px){.header-nav{display:flex;gap:7px;font-size:11px;letter-spacing:.4px}}
+.spotlight-panel,.leaderboard-results{margin-top:20px;padding-top:17px;border-top:1px solid var(--border)}
+.leaderboard-results{scroll-margin-top:16px}
+.spotlight-panel>h3,.leaderboard-results>h3{margin:0 0 4px;font-size:18px;line-height:1.4}
+.spotlight-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.spotlight-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px 16px;background:var(--light);border:1px solid var(--border);border-radius:14px}
+.spotlight-card h4{margin:0;font-size:15px;line-height:1.4}
+.spotlight-list{list-style:none;width:100%;padding:0;margin:0;font-size:14px}
+.spotlight-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
+.spotlight-list li+li{border-top:1px solid var(--border)}
+.spotlight-brand{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.spotlight-brand .brandlogo{width:20px;height:20px;min-width:20px;flex:0 0 20px}
+.spotlight-brand-name{min-width:0;overflow-wrap:anywhere}
+.spotlight-list strong,.spotlight-gap-value{color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spotlight-tie{margin:0;color:var(--muted);font-size:12px}
+.spotlight-gap-result{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:0}
+.spotlight-gap-value{font-size:22px}
+.spotlight-card .spotlight-link{margin-top:auto;min-height:40px;padding:6px 11px;font-size:13px}
+#leaderboard-results-title:focus-visible{outline:3px solid #42bcd2;outline-offset:3px}
+@media(max-width:800px){.spotlight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spotlight-card:last-child{grid-column:1/-1}}
+@media(max-width:560px){.spotlight-grid{grid-template-columns:1fr}.spotlight-card:last-child{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -206,6 +227,32 @@ main>.hero{margin-bottom:20px}
   <div class="field"><label for="metric">Compare by</label><select id="metric" class="control"><option value="use">Currently using</option><option value="awareness">Brand awareness</option><option value="most">Most preferred</option><option value="least">Least preferred</option><option value="net">Net preference</option></select></div>
   <div class="field brand-field"><label id="brand-label">Find a brand</label><button type="button" class="control select-button" id="brandSelect" aria-labelledby="brand-label" aria-controls="brandDrop" aria-expanded="false"><span id="selectedText">All 30 brands</span></button><div id="brandDrop" class="dropdown"><input id="brandSearch" type="search" placeholder="Type to search brands" aria-label="Search brands" autocomplete="off"><div id="brandOptions" class="options"></div></div></div>
 </div>
+
+<section class="spotlight-panel" id="what-stands-out" aria-labelledby="spotlight-title">
+ <h3 id="spotlight-title">What stands out</h3>
+ <p class="sub" id="spotlight-context" aria-live="polite"></p>
+ <div class="spotlight-grid">
+  <article class="spotlight-card">
+   <h4 id="spotlight-high-title">Top 3 brands</h4>
+   <ul class="spotlight-list" id="spotlight-high" role="list"></ul>
+   <p class="spotlight-tie" id="spotlight-high-tie" hidden></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="high" aria-label="More details: highest values" aria-controls="leaderboard-results">More details</button>
+  </article>
+  <article class="spotlight-card">
+   <h4 id="spotlight-low-title">Bottom 3 brands</h4>
+   <ul class="spotlight-list" id="spotlight-low" role="list"></ul>
+   <p class="spotlight-tie" id="spotlight-low-tie" hidden></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="low" aria-label="More details: lowest values" aria-controls="leaderboard-results">More details</button>
+  </article>
+  <article class="spotlight-card">
+   <h4>Largest generational skew</h4>
+   <p class="sub">Gen Z vs Baby Boomers · largest absolute gap</p>
+   <p class="spotlight-gap-result"><strong id="spotlight-gap-brand"></strong><strong class="spotlight-gap-value" id="spotlight-gap-value"></strong></p>
+   <p class="sub" id="spotlight-gap-direction"></p>
+   <button type="button" class="btn spotlight-link" data-spotlight-ranking="gap" aria-label="More details: generational gaps" aria-controls="leaderboard-results">More details</button>
+  </article>
+ </div>
+</section>
 
 <section class="leaderboard-results" id="leaderboard-results" aria-labelledby="leaderboard-results-title">
  <h3 id="leaderboard-results-title" tabindex="-1">Full brand rankings</h3>
@@ -276,7 +323,7 @@ function ranking(mode=$('rankMode').value){
  if(mode==='gap')return rows.map(d=>({...d,gap:signedGap(d.brand,metric)})).sort((a,b)=>b.gap-a.gap);
  return rows.sort((a,b)=>mode==='low'?a[metric]-b[metric]:b[metric]-a[metric]);
 }
-function render(){drawRanking();drawScatter();drawLine();drawHeatmap();drawDetails();}
+function render(){drawSpotlight();drawRanking();drawScatter();drawLine();drawHeatmap();drawDetails();}
 function drawRanking(){const m=selectedMetric(),mode=$('rankMode').value,items=ranking(),isGap=mode==='gap';let max=Math.max(...items.map(d=>Math.abs(isGap?d.gap:d[m])),1);const description=METRICS[m].description;let basis=isGap?'Ranked by Gen Z minus Baby Boomers (pp) — positive = higher among Gen Z, negative = higher among Baby Boomers':`Ranked from ${mode==='low'?'lowest to highest':'highest to lowest'} · ${selectedGen()} (n=${items[0]?.n||'—'})`;$('metricInfo').innerHTML=`<span class="metric-summary"><strong>${safe(METRICS[m].name)}</strong> — ${safe(description)}</span><span class="rank-note">${safe(basis)}</span>`;$('barScale').textContent=`Bar lengths are scaled to the largest value shown (${max.toFixed(1)} ${m==='net'||isGap?'pp':'%'})`;
  $('leaderboard').innerHTML=items.map((d,i)=>{const v=isGap?d.gap:d[m],width=Math.max(0,Math.min(100,Math.abs(v)/max*100));return `<div class="barrow ${focused===d.brand?'selected':''}" data-brand="${safe(d.brand)}" role="button" tabindex="0" aria-label="Explore ${safe(d.brand)}"><span class="rank">${i+1}</span><span class="brandname">${logo(d.brand)}<b title="${safe(d.brand)}">${safe(d.brand)}</b></span><span class="track"><span class="fill ${v<0?'negative':''}" style="width:${width}%"></span></span><span class="value ${v<0?'negative':''}">${isGap?fmtGap(v):fmt(v,m)}</span></div>`}).join('');$('leaderboard').querySelectorAll('.barrow').forEach(el=>{el.onclick=()=>setBrand(el.dataset.brand);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBrand(el.dataset.brand)}}});}
 function tip(text,x,y){const t=$('tooltip');t.textContent=text;t.style.display='block';t.style.left=Math.max(5,Math.min(innerWidth-285,x+12))+'px';t.style.top=Math.max(5,y-54)+'px'}
@@ -379,6 +426,47 @@ function tkCompare(){const m=$('compareMetric').value;const f=compareBrands.map(
  drawRanking=function(){r();tkLeader()};drawHeatmap=function(){h();tkHeat()};drawLine=function(){l();tkCompare()};drawScatter=function(){sc();tkScatter()};}
 $('heatMetric').addEventListener('change',tkHeat);
 $('generation').onchange=render;$('metric').onchange=render;$('rankMode').onchange=drawRanking;$('compareMetric').onchange=drawLine;
+function spotlightValue(value,metric){
+ return (metric==='net'&&value>0?'+':'')+fmt(value,metric);
+}
+function spotlightBrand(brand){
+ const image=LOGOS[brand]?`<img class="brandlogo" src="${safe(LOGOS[brand])}" alt="" decoding="async">`:'';
+ return `<span class="spotlight-brand">${image}<span class="spotlight-brand-name">${safe(brand)}</span></span>`;
+}
+function drawSpotlight(){
+ const metric=selectedMetric(),audience=selectedGen();
+ const context=`${audience} (n=${rowsFor(audience)[0].n}) · ${METRICS[metric].name}`;
+ if($('spotlight-context').textContent!==context)$('spotlight-context').textContent=context;
+ $('spotlight-high-title').textContent=metric==='least'?'Most selected as LEAST':'Top 3 brands';
+ $('spotlight-low-title').textContent=metric==='least'?'Least selected as LEAST':'Bottom 3 brands';
+
+ for(const mode of ['high','low']){
+  const items=ranking(mode);
+  $('spotlight-'+mode).innerHTML=items.slice(0,3).map(d=>
+   `<li>${spotlightBrand(d.brand)}<strong>${spotlightValue(d[metric],metric)}</strong></li>`
+  ).join('');
+  const tied=items.slice(3).filter(d=>d[metric]===items[2]?.[metric]).length;
+  const tieNote=$('spotlight-'+mode+'-tie');
+  tieNote.hidden=tied===0;
+  tieNote.textContent=tied===1?'1 more brand tied at the cutoff':`${tied} more brands tied at the cutoff`;
+ }
+
+ const extremes=gapExtremes(metric);
+ const gap=Math.abs(extremes.young.gap)>=Math.abs(extremes.old.gap)?extremes.young:extremes.old;
+ $('spotlight-gap-brand').innerHTML=spotlightBrand(gap.b);
+ $('spotlight-gap-value').textContent=fmtGap(gap.gap);
+ $('spotlight-gap-direction').textContent=gapDetail(gap.b,metric);
+}
+
+document.querySelectorAll('[data-spotlight-ranking]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  $('rankMode').value=button.dataset.spotlightRanking;
+  drawRanking();
+  $('leaderboard').scrollTop=0;
+  $('leaderboard-results-title').focus({preventScroll:true});
+  $('leaderboard-results').scrollIntoView({block:'start'});
+ });
+});
 drawCards();render();
 </script>
 </body>
