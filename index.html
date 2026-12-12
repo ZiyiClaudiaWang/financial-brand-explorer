@@ -176,6 +176,7 @@ main>.hero{margin-bottom:20px}
 .heat-row{grid-template-columns:clamp(185px,20%,275px) repeat(4,minmax(110px,1fr)) minmax(92px,.8fr)}
 .heat-table{min-width:810px}
 .heat-gapcell{color:#3d6175;font-weight:600;font-variant-numeric:tabular-nums}
+.heat-gapcell .gap-pos{color:#175c93}.heat-gapcell .gap-neg{color:#a4544b}
 
 .leaderboard-results{margin-top:20px;padding-top:17px;border-top:1px solid var(--border)}
 .leaderboard-results{scroll-margin-top:16px}
@@ -208,14 +209,14 @@ main>.hero{margin-bottom:20px}
 
 <section class="leaderboard-results" id="leaderboard-results" aria-labelledby="leaderboard-results-title">
  <h3 id="leaderboard-results-title" tabindex="-1">Full brand rankings</h3>
- <div class="ranking-controls"><div class="smallfield"><label for="rankMode">Rank brands by</label><select id="rankMode" class="mini-select"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="gap">Largest generational gap</option></select></div><p id="metricInfo" class="metric-info"></p></div>
+ <div class="ranking-controls"><div class="smallfield"><label for="rankMode">Rank brands by</label><select id="rankMode" class="mini-select"><option value="high">Highest score</option><option value="low">Lowest score</option><option value="gap">Generational gap (Gen Z − Boomers)</option></select></div><p id="metricInfo" class="metric-info"></p></div>
   <div class="takeaways" id="tk-leader" hidden aria-live="polite"></div><div class="scale-note" id="barScale"></div><div class="rank-list" id="leaderboard"></div>
 </section>
 </section>
 <section class="panel heatmap-panel" id="generation-heatmap" aria-labelledby="heatTitle">
   <div class="panelhead heat-head"><div><h2 id="heatTitle">Generational heatmap</h2><p class="sub">Find the biggest brand differences across the four generations</p></div><div class="heat-controls">
     <div class="smallfield"><label for="heatMetric">Explore metric</label><select id="heatMetric" class="mini-select"><option value="awareness">Brand awareness</option><option value="use">Currently using</option><option value="most">Most preferred</option><option value="least">Least preferred</option><option value="net">Net preference</option></select></div>
-    <div class="smallfield"><label for="heatSort">Order brands</label><select id="heatSort" class="mini-select"><option value="gap">Largest age-group gap</option><option value="high">Highest overall score</option><option value="az">Brand name A–Z</option></select></div>
+    <div class="smallfield"><label for="heatSort">Order brands</label><select id="heatSort" class="mini-select"><option value="gap">Gen Z − Boomers gap</option><option value="high">Highest overall score</option><option value="az">Brand name A–Z</option></select></div>
   </div></div>
   <p class="heat-description" id="heatDescription"></p><div class="takeaways" id="tk-heat" hidden aria-live="polite"></div>
   <div class="heat-scroll"><div class="heat-table" id="heatTable" role="table" aria-label="Survey results by brand and generation"></div></div>
@@ -251,7 +252,12 @@ const selectedMetric=()=>$('metric').value;
 const selectedGen=()=>$('generation').value;
 const row=(b,g)=>DATA.find(d=>d.brand===b&&d.generation===g);
 const rowsFor=g=>DATA.filter(d=>d.generation===g);
-const maxGap=(b,m)=>Math.max(...GENS.map(g=>row(b,g)[m]))-Math.min(...GENS.map(g=>row(b,g)[m]));
+// Signed generational gap: Gen Z minus Baby Boomers. Positive = higher among Gen Z, negative = higher among Baby Boomers.
+const GAP_HI='Gen Z',GAP_LO='Baby Boomers';
+const signedGap=(b,m)=>Math.round((row(b,GAP_HI)[m]-row(b,GAP_LO)[m])*10)/10||0;
+const fmtGap=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+' pp';
+const gapExtremes=m=>{const gs=ALL.map(b=>({b,gap:signedGap(b,m)})).sort((a,b)=>b.gap-a.gap);return {young:gs[0],old:gs[gs.length-1]}};
+const gapDetail=(b,m)=>`${GAP_HI} ${fmt(row(b,GAP_HI)[m],m)} vs ${GAP_LO} ${fmt(row(b,GAP_LO)[m],m)}`;
 // Locally hosted logos first; external favicons only as a fallback. The full brand name is the final fallback.
 function logo(b){const url=LOGOS[b];return `<img class="brandlogo" src="${url}" alt="${safe(b)} logo" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='flex'"><span class="fallback" aria-label="${safe(b)}">${safe(b)}</span>`}
 function setBrand(name,scroll=true){focused=name;$('selectedText').textContent=name||'All 30 brands';closeDrop();render();if(scroll&&name)$('brand-details').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -267,12 +273,12 @@ function drawChecks(){let q=$('compareSearch').value.trim().toLowerCase();$('com
 function ranking(mode=$('rankMode').value){
  const metric=selectedMetric();
  const rows=rowsFor(selectedGen());
- if(mode==='gap')return rows.map(d=>({...d,gap:maxGap(d.brand,metric)})).sort((a,b)=>b.gap-a.gap);
+ if(mode==='gap')return rows.map(d=>({...d,gap:signedGap(d.brand,metric)})).sort((a,b)=>b.gap-a.gap);
  return rows.sort((a,b)=>mode==='low'?a[metric]-b[metric]:b[metric]-a[metric]);
 }
 function render(){drawRanking();drawScatter();drawLine();drawHeatmap();drawDetails();}
-function drawRanking(){const m=selectedMetric(),mode=$('rankMode').value,items=ranking(),isGap=mode==='gap';let max=Math.max(...items.map(d=>isGap?d.gap:Math.abs(d[m])),1);const description=METRICS[m].description;let basis=isGap?'Ranked by the difference between the highest and lowest generation — across all four generations':`Ranked from ${mode==='low'?'lowest to highest':'highest to lowest'} · ${selectedGen()} (n=${items[0]?.n||'—'})`;$('metricInfo').innerHTML=`<span class="metric-summary"><strong>${safe(METRICS[m].name)}</strong> — ${safe(description)}</span><span class="rank-note">${safe(basis)}</span>`;$('barScale').textContent=`Bar lengths are scaled to the largest value shown (${max.toFixed(1)} ${m==='net'||isGap?'pp':'%'})`;
- $('leaderboard').innerHTML=items.map((d,i)=>{const v=isGap?d.gap:d[m],width=Math.max(0,Math.min(100,Math.abs(v)/max*100));return `<div class="barrow ${focused===d.brand?'selected':''}" data-brand="${safe(d.brand)}" role="button" tabindex="0" aria-label="Explore ${safe(d.brand)}"><span class="rank">${i+1}</span><span class="brandname">${logo(d.brand)}<b title="${safe(d.brand)}">${safe(d.brand)}</b></span><span class="track"><span class="fill ${v<0?'negative':''}" style="width:${width}%"></span></span><span class="value ${v<0?'negative':''}">${fmt(v,isGap?'net':m)}</span></div>`}).join('');$('leaderboard').querySelectorAll('.barrow').forEach(el=>{el.onclick=()=>setBrand(el.dataset.brand);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBrand(el.dataset.brand)}}});}
+function drawRanking(){const m=selectedMetric(),mode=$('rankMode').value,items=ranking(),isGap=mode==='gap';let max=Math.max(...items.map(d=>Math.abs(isGap?d.gap:d[m])),1);const description=METRICS[m].description;let basis=isGap?'Ranked by Gen Z minus Baby Boomers (pp) — positive = higher among Gen Z, negative = higher among Baby Boomers':`Ranked from ${mode==='low'?'lowest to highest':'highest to lowest'} · ${selectedGen()} (n=${items[0]?.n||'—'})`;$('metricInfo').innerHTML=`<span class="metric-summary"><strong>${safe(METRICS[m].name)}</strong> — ${safe(description)}</span><span class="rank-note">${safe(basis)}</span>`;$('barScale').textContent=`Bar lengths are scaled to the largest value shown (${max.toFixed(1)} ${m==='net'||isGap?'pp':'%'})`;
+ $('leaderboard').innerHTML=items.map((d,i)=>{const v=isGap?d.gap:d[m],width=Math.max(0,Math.min(100,Math.abs(v)/max*100));return `<div class="barrow ${focused===d.brand?'selected':''}" data-brand="${safe(d.brand)}" role="button" tabindex="0" aria-label="Explore ${safe(d.brand)}"><span class="rank">${i+1}</span><span class="brandname">${logo(d.brand)}<b title="${safe(d.brand)}">${safe(d.brand)}</b></span><span class="track"><span class="fill ${v<0?'negative':''}" style="width:${width}%"></span></span><span class="value ${v<0?'negative':''}">${isGap?fmtGap(v):fmt(v,m)}</span></div>`}).join('');$('leaderboard').querySelectorAll('.barrow').forEach(el=>{el.onclick=()=>setBrand(el.dataset.brand);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setBrand(el.dataset.brand)}}});}
 function tip(text,x,y){const t=$('tooltip');t.textContent=text;t.style.display='block';t.style.left=Math.max(5,Math.min(innerWidth-285,x+12))+'px';t.style.top=Math.max(5,y-54)+'px'}
 function hideTip(){$('tooltip').style.display='none'}
 function drawScatter(){const rows=rowsFor(selectedGen()),maxX=80,maxY=80;const s=$('scatter');const L=74,T=18,W=346,H=346,bot=T+H;let html=`<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#fbfdfe" rx="8"/>`;for(let v=0;v<=maxX;v+=20){const x=L+W*v/maxX;html+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${bot}" stroke="#e4eef1"/><text x="${x}" y="${bot+25}" font-size="14" text-anchor="middle" fill="#628395">${v}</text>`}for(let v=0;v<=maxY;v+=20){const y=bot-H*v/maxY;html+=`<line x1="${L}" x2="${L+W}" y1="${y}" y2="${y}" stroke="#e4eef1"/><text x="${L-13}" y="${y+5}" font-size="14" text-anchor="end" fill="#628395">${v}</text>`}html+=`<text x="${L+W/2}" y="${bot+59}" text-anchor="middle" fill="#315e75" font-size="16" font-weight="700">% currently using</text><text x="16" y="${T+H/2}" transform="rotate(-90 16 ${T+H/2})" text-anchor="middle" fill="#315e75" font-size="16" font-weight="700">% choosing it as most preferred</text>`;
@@ -329,18 +335,18 @@ function drawHeatmap(){
  const vals=ALL.flatMap(b=>GENS.map(g=>row(b,g)[metric]));
  const min=Math.min(...vals),max=Math.max(...vals),scale=metric==='net'?Math.max(Math.abs(min),Math.abs(max)):max;
  let names=[...ALL];
- if(sort==='gap')names.sort((a,b)=>maxGap(b,metric)-maxGap(a,metric));
+ if(sort==='gap')names.sort((a,b)=>signedGap(b,metric)-signedGap(a,metric));
  else if(sort==='high')names.sort((a,b)=>row(b,'Overall')[metric]-row(a,'Overall')[metric]);
- $('heatDescription').textContent=`${METRICS[metric].name} — ${METRICS[metric].description}. Each row is one brand, each column is a generation; Gap = highest minus lowest generation`;
+ $('heatDescription').textContent=`${METRICS[metric].name} — ${METRICS[metric].description}. Each row is one brand, each column is a generation; last column = Gen Z minus Baby Boomers in pp (blue + = higher among Gen Z, red − = higher among Baby Boomers)`;
  const swatches=['#eaf5f5','#cfe6e4','#a9d3cf','#78b6b2','#287e89'];
  $('heatGradient').querySelectorAll('i').forEach((el,i)=>el.style.background=swatches[i]);
  $('heatLegend').textContent='Lower value  →  Higher value';
- const header=`<div class="heat-row heat-header" role="row"><div class="heat-brand" role="columnheader">Brand</div>${GENS.map(g=>`<div class="heat-cell" role="columnheader">${safe(g)}</div>`).join('')}<div class="heat-cell" role="columnheader" title="Highest minus lowest generation">Gap (pp)</div></div>`;
+ const header=`<div class="heat-row heat-header" role="row"><div class="heat-brand" role="columnheader">Brand</div>${GENS.map(g=>`<div class="heat-cell" role="columnheader">${safe(g)}</div>`).join('')}<div class="heat-cell" role="columnheader" title="Gen Z minus Baby Boomers, in percentage points">Gen Z − Boomers</div></div>`;
  const body=names.map(b=>{
   let results=GENS.map(g=>({g,v:row(b,g)[metric],base:row(b,g).n}));
   return `<button class="heat-row heat-data-row ${focused===b?'heat-selected':''}" type="button" role="row" data-brand="${safe(b)}" aria-label="Open ${safe(b)} details">
     <span class="heat-brand" role="cell">${logo(b)}<span>${safe(b)}</span></span>
-    ${results.map(r=>{const bgcolor=heatColor(r.v,min,max), color=tileText(bgcolor,metric==='net'&&r.v<0?'#954b45':'#123e57');return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}<span class="heat-cell heat-gapcell" role="cell"><span title="${safe(b)} · highest minus lowest generation">${maxGap(b,metric).toFixed(1)}</span></span>
+    ${results.map(r=>{const bgcolor=heatColor(r.v,min,max), color=tileText(bgcolor,metric==='net'&&r.v<0?'#954b45':'#123e57');return `<span class="heat-cell" role="cell"><span class="heat-tile" style="background:${bgcolor};color:${color}" title="${safe(b)} · ${safe(r.g)} · ${fmt(r.v,metric)} · n=${r.base}">${fmt(r.v,metric)}</span></span>`}).join('')}<span class="heat-cell heat-gapcell" role="cell">${(()=>{const g=signedGap(b,metric);return `<span class="${g>0?'gap-pos':g<0?'gap-neg':''}" title="${safe(b)} · Gen Z minus Baby Boomers · ${safe(gapDetail(b,metric))}">${fmtGap(g)}</span>`})()}</span>
   </button>`
  }).join('');
  $('heatTable').innerHTML=header+body;
@@ -355,18 +361,19 @@ function drawCards(){$('brandCards').innerHTML=ALL.map(b=>`<button type="button"
 const TK_PHRASE={awareness:'awareness',use:'current use',most:'most-preferred share',least:'least-preferred share',net:'net preference'};
 function tkShow(id,line){const el=$(id);el.hidden=!line;el.innerHTML=line?'<h3>Key takeaway</h3><div>'+safe(line)+'</div>':''}
 function tkGap(b,m){const gs=GENS.map(g=>({g,v:row(b,g)[m]})).sort((a,b)=>b.v-a.v);return {b,hi:gs[0],lo:gs[gs.length-1],gap:gs[0].v-gs[gs.length-1].v}}
+function tkSignedText(m){const ex=gapExtremes(m);return 'Gen Z − Baby Boomers gap in '+TK_PHRASE[m]+': '+ex.young.b+' leans most toward Gen Z ('+fmtGap(ex.young.gap)+'; '+gapDetail(ex.young.b,m)+'), while '+ex.old.b+' leans most toward Baby Boomers ('+fmtGap(ex.old.gap)+'; '+gapDetail(ex.old.b,m)+').'}
 function tkGapText(f,m){return f.b+': '+f.hi.g+' '+fmt(f.hi.v,m)+' vs '+f.lo.g+' '+fmt(f.lo.v,m)+' ('+f.gap.toFixed(1)+' pp gap).'}
 
 function tkLeader(){const m=selectedMetric(),g=selectedGen(),mode=$('rankMode').value,top=ranking()[0];if(!top)return;const who=g==='Overall'?'all respondents':g;
  $('leaderHeadline').textContent='Explore how financial brands perform across different generations';
- tkShow('tk-leader',mode==='gap'?'Largest generational gap in '+TK_PHRASE[m]+': '+tkGapText(tkGap(top.brand,m),m):'Among '+who+', '+top.brand+' has the '+(mode==='low'?'lowest':'highest')+' '+TK_PHRASE[m]+' ('+fmt(top[m],m)+').')}
+ tkShow('tk-leader',mode==='gap'?tkSignedText(m):'Among '+who+', '+top.brand+' has the '+(mode==='low'?'lowest':'highest')+' '+TK_PHRASE[m]+' ('+fmt(top[m],m)+').')}
 function tkScatter(){const rs=rowsFor(selectedGen());const sorted=[...rs].sort((a,b)=>Math.abs(b.most-b.use)-Math.abs(a.most-a.use));const d=sorted[0];if(!d)return tkShow('tk-scatter','');
  const topLine=d.brand+' has the largest absolute preference–usage gap: '+pct(d.most)+' most preferred vs '+pct(d.use)+' currently using.';
  const f=focused&&focused!==d.brand?rs.find(r=>r.brand===focused):null;
  if(!f)return tkShow('tk-scatter',topLine);
  const diff=f.most-f.use,side=Math.abs(diff)<0.05?'about as many people prefer it as use it':diff>0?'more people prefer it than use it ('+Math.abs(diff).toFixed(1)+' pp above the line)':'more people use it than prefer it ('+Math.abs(diff).toFixed(1)+' pp below the line)';
  tkShow('tk-scatter',f.brand+': '+pct(f.most)+' most preferred vs '+pct(f.use)+' currently using, so '+side+'. Largest gap overall: '+d.brand+'.')}
-function tkHeat(){const m=$('heatMetric').value;const f=ALL.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-heat',f?'Largest '+TK_PHRASE[m]+' gap: '+tkGapText(f,m):'')}
+function tkHeat(){const m=$('heatMetric').value;tkShow('tk-heat',tkSignedText(m))}
 function tkCompare(){const m=$('compareMetric').value;const f=compareBrands.map(b=>tkGap(b,m)).sort((a,b)=>b.gap-a.gap)[0];tkShow('tk-compare',f?'Largest generational gap among selected brands: '+tkGapText(f,m):'')}
 {const r=drawRanking,h=drawHeatmap,l=drawLine,sc=drawScatter;
  drawRanking=function(){r();tkLeader()};drawHeatmap=function(){h();tkHeat()};drawLine=function(){l();tkCompare()};drawScatter=function(){sc();tkScatter()};}

@@ -7,10 +7,10 @@ An interactive dashboard for exploring how financial-services brand awareness, u
 ## What you can explore
 
 
-- **Brand leaderboard** — rank 30 brands by awareness, current use, most preferred, least preferred, or net preference; compare overall results or individual generations
+- **Brand leaderboard** — rank 30 brands by awareness, current use, most preferred, least preferred, or net preference; compare overall results or individual generations, or rank by the signed Gen Z − Baby Boomers gap
 - **Preference & usage map** — see how reported current use and most-preferred selections relate across brands
 - **Brand comparison** — compare up to five brands across Gen Z, Millennials, Gen X, and Baby Boomers
-- **Generational heatmap** — scan brand-by-generation differences using a single teal color scale; select a metric, sort brands, and view the highest-minus-lowest generation gap (pp)
+- **Generational heatmap** — scan brand-by-generation differences using a single teal color scale; select a metric, sort brands, and view the signed Gen Z − Baby Boomers gap (pp; + = higher among Gen Z, − = higher among Baby Boomers)
 - **Brand details** — view a brand's results, within-survey rank, and differences across generations
 - **Key takeaways** — each chart has a short plain-language summary that updates with the selected filters
 - **How to read this dashboard** — a compact, collapsed-by-default guide defining the measures and interpretation caveats
