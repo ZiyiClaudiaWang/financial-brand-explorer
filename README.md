@@ -6,6 +6,8 @@ An interactive dashboard for exploring how financial-services brand awareness, u
 
 ## What you can explore
 
+- **What stands out** — top and bottom three brands for the selected audience and metric, plus the largest absolute Gen Z − Baby Boomers gap with its sign; ranking shortcuts open the full leaderboard.
+
 
 - **Brand leaderboard** — rank 30 brands by awareness, current use, most preferred, least preferred, or net preference; compare overall results or individual generations, or rank by the signed Gen Z − Baby Boomers gap
 - **Preference & usage map** — see how reported current use and most-preferred selections relate across brands
@@ -53,7 +55,9 @@ python -m http.server 8000
 
 ### Final updates
 
-- Removed redundant leaderboard summary cards and the brand-detail takeaway; simplified the heatmap gap column to plain numbers and improved contrast on dark heatmap tiles.
+- Restored What stands out for final delivery and aligned its gap summary with the signed Gen Z − Baby Boomers comparison. The header links to the original independent Action Card site.
+
+- Removed the redundant brand-detail takeaway; simplified the heatmap gap column to plain numbers and improved contrast on dark heatmap tiles.
 
 
 - Integrated the insights and readability improvements from PR #1, with one concise descriptive takeaway per chart.
